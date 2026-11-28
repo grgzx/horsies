@@ -2,7 +2,7 @@
 
 ## Status
 
-- **Opublikowane**: <https://grgzx.github.io/horsies/> (GitHub Pages z gałęzi `master`, repo `grgzx/horsies`, ostatni commit `814e52e`). Aktualizacja = `git push` na `master`; przy zmianie plików podbij `CACHE` w `sw.js` (teraz `koniki-v3`).
+- **Opublikowane**: <https://grgzx.github.io/horsies/> (GitHub Pages z gałęzi `master`, repo `grgzx/horsies`, ostatni commit `814e52e`). Aktualizacja = `git push` na `master`; przy zmianie plików podbij `CACHE` w `sw.js` (teraz `koniki-v4`).
 - **Gra kompletna i działająca**: 4 tory, rampy, 1–3 graczy + boty, wstążki, tryb Cztery Pory Roku, PL/EN. `npm run check` przechodzi (geometria torów + symulacja botów).
 - **Niezweryfikowane przez człowieka**: trudność po zmniejszeniu liczby przeszkód, twarde lądowania, FPS, dźwięk, dotyk, wersja opublikowana w przeglądarce (sprawdzono tylko kody HTTP 200 plików).
 

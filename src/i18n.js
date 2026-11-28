@@ -16,7 +16,7 @@ const pl = {
   clickStart: 'Kliknij lub naciśnij dowolny klawisz',
 
   'menu.players': 'Liczba graczy',
-  'menu.playersVal': '{n}  (+ {b} boty)',
+  'menu.playersVal': '{n}',
   'menu.level': 'Trudność botów',
   'menu.mode': 'Tryb',
   'menu.track': 'Tor',
@@ -111,7 +111,7 @@ const en = {
   clickStart: 'Click or press any key',
 
   'menu.players': 'Players',
-  'menu.playersVal': '{n}  (+ {b} bots)',
+  'menu.playersVal': '{n}',
   'menu.level': 'Bot difficulty',
   'menu.mode': 'Mode',
   'menu.track': 'Track',

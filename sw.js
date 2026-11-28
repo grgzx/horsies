@@ -1,4 +1,4 @@
-const CACHE = 'koniki-v3';
+const CACHE = 'koniki-v4';
 const FILES = [
   './', './index.html', './manifest.json', './icon.svg',
   './src/main.js', './src/util.js', './src/i18n.js', './src/config.js', './src/view.js', './src/input.js',
