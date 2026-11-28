@@ -43,7 +43,7 @@ Kolorowa, bajkowa gra wyścigowa 2D w widoku z boku, inspirowana *Drive Mad*: pi
 
 | Opcja | Co to jest | Za | Przeciw |
 |-------|-----------|----|---------|
-| **Przeglądarka + JS (wybrane)** | Gra to zwykłe pliki. Uruchamiasz je przez prosty serwer (`python3 -m http.server 8000`, potem http://localhost:8000), bo moduły ES nie działają z `file://` | Zero instalacji, działa na każdym komputerze, łatwo wysłać znajomym, rysowanie koni i drzew kodem jest proste | Mniej „gotowych narzędzi” niż w silniku gier |
+| **Przeglądarka + JS (wybrane)** | Gra to zwykłe pliki. Uruchamiasz je przez prosty serwer (`python3 -m http.server 8000`, potem <http://localhost:8000>), bo moduły ES nie działają z `file://` | Zero instalacji, działa na każdym komputerze, łatwo wysłać znajomym, rysowanie koni i drzew kodem jest proste | Mniej „gotowych narzędzi” niż w silniku gier |
 | Godot | Darmowy silnik z edytorem | Dobry do większych gier | Trzeba zainstalować edytor; ręczne rysowanie grafiki kodem mniej wygodne |
 | Unity | Duży komercyjny silnik (C#) | Bardzo rozbudowany | Ciężki, przesadny dla tej gry |
 | pygame | Biblioteka do gier w Pythonie | Prosta | Instalacja Pythona, trudniejsze udostępnianie |
@@ -56,7 +56,7 @@ Kolorowa, bajkowa gra wyścigowa 2D w widoku z boku, inspirowana *Drive Mad*: pi
 
 Struktura plików:
 
-```
+```text
 index.html
 src/
   main.js          pętla gry, maszyna stanów (menu → wybór konia → wyścig → wyniki)
@@ -415,6 +415,7 @@ Zamiast pucharu za wyścigi zdobywa się **wstążki** — kolorowe rozety jak n
 ## 16. Zakres wersji
 
 **MVP (wersja 1.0):**
+
 - Menu, tryby 1P/2P/3P, split-screen poziomy (1, 2 i 3 widoki), 5 koni z opisanymi maściami i czarnymi kopytami, wybór konia,
 - 4 tory-pętle z profilem terenu, 5 pasami, nawierzchniami, przeszkodami i rampami, drzewa i dekoracje w warstwach (paralaksa),
 - Fizyka wybić, lotu i automatycznego lądowania (sekcja 8a),
@@ -429,6 +430,7 @@ Zamiast pucharu za wyścigi zdobywa się **wstążki** — kolorowe rozety jak n
 Droga: najpierw przeglądarka na komputerze → **PWA** (dodanie do ekranu głównego) → w razie potrzeby **Capacitor** (otoczka do App Store / Google Play). Kod gry się nie zmienia.
 
 Już w wersji 1.0 (przeglądarka):
+
 - Warstwa wejścia zwraca tylko „lewo / prawo / skok”, więc źródłem może być klawiatura albo dotyk.
 - Płótno skaluje się do dowolnego ekranu (poziomo, z paskami po bokach w pionie), z obsługą ekranów Retina. Gra działa w orientacji poziomej (widok z boku pasuje do telefonu leżącego).
 - Menu działa też na kliknięcie/dotyk (duże pola, bez najechania myszką).
@@ -437,6 +439,7 @@ Już w wersji 1.0 (przeglądarka):
 - Zapis wstążek w `localStorage`.
 
 Wersja 1.1 (po MVP, częściowo zrobione od razu):
+
 - Przyciski dotykowe na ekranie dla P1: lewa strona — „pas wyżej / pas niżej”, prawa strona — „skok”. Na telefonie domyślnie 1 gracz.
 - Opcja jakości grafiki (mniej cząsteczek, uproszczona paralaksa) dla słabszych telefonów.
 - Na tablecie możliwy tryb 2 graczy (każdy swoją połową ekranu, po jednym widoku jeden pod drugim).
@@ -480,6 +483,7 @@ Brak otwartych pytań na tym etapie.
 Wykryte w testach lub zgłoszone, jeszcze niezrobione. Priorytet: **W** wysoki, **S** średni, **N** niski.
 
 **Rozgrywka i balans**
+
 - **W** Dostrojenie trudności po graniu przez człowieka (łatwy poziom botów popełnia więcej błędów niż człowiek na łatwym torze; wiosna powinna być przyjazna dla dzieci).
 - **W** Ustawienie „Pomoc”: strzałka nad wolnym pasem przy seriach (SPEC §8) i opcjonalnie mniej przeszkód na torach (poziom „Spokojny”).
 - **S** Bufor zmiany pasa: jeśli gracze zgłaszają dwa pasy naraz, skrócić do 1 naciśnięcia / 0,2 s.
@@ -488,6 +492,7 @@ Wykryte w testach lub zgłoszone, jeszcze niezrobione. Priorytet: **W** wysoki, 
 - **N** Kolizje koń↔koń bogatsze niż proste odepchnięcie.
 
 **Grafika i interfejs**
+
 - **S** Powiększenie koni w układzie 3 graczy (zoom 0,5 jest mały).
 - **S** Podpowiedź sterowania także w menu przed startem.
 - **S** Siatka koni (`tools/horse-demo.html`) po ostatnich zmianach nie była oglądana.
@@ -496,13 +501,14 @@ Wykryte w testach lub zgłoszone, jeszcze niezrobione. Priorytet: **W** wysoki, 
 - **N** Kolejne języki: dodać słownik w `src/i18n.js` i wpis w `LANGS`/`LANG_NAMES`.
 
 **Dźwięk i urządzenia**
+
 - **S** Dźwięk (audio.js) nie był słuchany w testach; muzyka w tle.
 - **S** Sterowanie dotykiem na telefonie/tablecie i PWA (`sw.js`: podbić `CACHE`, dodać nowe pliki).
 - **N** Gamepady (Gamepad API) dla P1–P3.
 
 **Technika i testy**
+
 - **W** Pomiar FPS dla 3 widoków × 5 pasów w prawdziwej przeglądarce.
 - **S** Stały skrypt do zrzutów ekranu (headless Chrome daje losowo puste zrzuty; `--virtual-time-budget` psuje zrzuty gry; wzorzec: `--timeout=3000` i `?autostart=1&players=N&track=T&demo=1&nosw=1&skip=S`, powtarzać do skutku).
 - **S** Test w Node mechaniki sit/tumble na prawdziwym torze (sim botów jej nie dotyka).
 - **N** Zapisy ustawień i wstążek: wersjonowanie kluczy `koniki.*.v1` przy zmianach formatu.
-

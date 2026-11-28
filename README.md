@@ -1,6 +1,6 @@
 # Horsies (Koniki) 🐴
 
-**▶ Play: https://grgzx.github.io/horsies/**
+**[▶ Play](https://grgzx.github.io/horsies/)**
 
 [English](#english) · [Polski](#polski)
 
@@ -32,16 +32,16 @@ Touch devices get ▲ ▼ (change lane) and JUMP buttons (1 player). The game ca
 
 ES modules do not work from `file://`, so you need a simple server:
 
-```
+```text
 npm start                        # = python3 tools/serve.py 8000 (no-cache server)
 # or: python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open <http://localhost:8000>.
 
 ### Tests
 
-```
+```text
 npm run check
 ```
 
@@ -57,7 +57,7 @@ Quick race start without clicking through the menu (for testing): `index.html?au
 
 ## Polski
 
-**▶ Zagraj: https://grgzx.github.io/horsies/**
+**[▶ Zagraj](https://grgzx.github.io/horsies/)**
 
 Wyścig koników w widoku z boku: 4 tory-pętle na 4 pory roku, 5 pasów, przeszkody, rampy i skoki, 5 koni, 1–3 graczy + boty, podzielony ekran. Czysty JavaScript (moduły ES) i Canvas 2D, bez zależności i bez budowania; cała grafika jest rysowana kodem.
 
@@ -83,16 +83,16 @@ Na urządzeniach dotykowych pojawiają się przyciski ▲ ▼ (zmiana pasa) i SK
 
 Moduły ES nie działają z `file://`, więc potrzebny jest prosty serwer:
 
-```
+```text
 npm start                        # = python3 tools/serve.py 8000 (serwer bez cache)
 # albo: python3 -m http.server 8000
 ```
 
-Potem otwórz http://localhost:8000.
+Potem otwórz <http://localhost:8000>.
 
 ### Testy
 
-```
+```text
 npm run check
 ```
 

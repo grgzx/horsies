@@ -35,7 +35,7 @@ Zasady: logika w metrach/sekundach, oś Y fizyki w górę; `x = wrap(s, L)`; pas
 
 ## Ostatnie zmiany (ta sesja)
 
-- **Języki PL/EN** (`src/i18n.js`): wszystkie napisy przez `t()`, wybór wg przeglądarki + przełącznik w menu, `?lang=`. Nowe teksty dopisuj do obu słowników. Publikacja: GitHub Pages z gałęzi `master`, https://grgzx.github.io/horsies/ (repo `grgzx/horsies`). Po zmianach podbij `CACHE` w `sw.js`.
+- **Języki PL/EN** (`src/i18n.js`): wszystkie napisy przez `t()`, wybór wg przeglądarki + przełącznik w menu, `?lang=`. Nowe teksty dopisuj do obu słowników. Publikacja: GitHub Pages z gałęzi `master`, <https://grgzx.github.io/horsies/> (repo `grgzx/horsies`). Po zmianach podbij `CACHE` w `sw.js`.
 
 - Naprawione gubienie klawiszy: `input.endFrame()` jest teraz po każdym kroku fizyki (`main.js`), nie po klatce rysowania.
 - Podpowiedź sterowania w 1. okrążeniu na dole widoku każdego gracza (`camera.js: drawControlsHint`) i panel „Sterowanie” w pauzie (`screens.js`).

@@ -3,6 +3,7 @@
 Dokument dla agentów implementujących równolegle. **Źródłem prawdy dla zachowania gry jest `SPEC.md` (v0.5)**, a dla interfejsów między modułami — ten plik. Gra „Bobry” (`../bobry`, widok z góry) to **źródło grafiki, palet, napisów i UI do przeniesienia**; czytaj ją i kopiuj/adaptuj (ES modules, czysty JS, Canvas 2D, bez zależności).
 
 Zasady ogólne:
+
 - Czysty JS (ES modules), bez bundlera i bez zewnętrznych zasobów. Komentarze po polsku, oszczędnie (jak w bobry).
 - Interfejs i wszystkie napisy **po polsku**. „Bobry/bóbr” → „Koniki/koń”. Tytuł gry: **KONIKI**.
 - Każdy agent zapisuje **tylko pliki, które posiada** (sekcja „Własność plików”). Pliki `src/config.js`, `src/util.js`, `src/view.js` są gotowe — **nie edytuj ich**; jeśli czegoś brakuje, zrób to lokalnie w swoim module i opisz w raporcie.
@@ -37,12 +38,13 @@ Pola `Track` (tylko do odczytu poza `obstacles[i].broken`):
 | `colors` | paleta jak w bobry (`grass, grass2, grassDot, road, roadDot, edge, fence, fenceDark, water, waterDark, sky`) — można dodać pola |
 | `trees` (lista rodzajów), `treeColors`, `decor` (lista rodzajów dekoracji), `particles` ('petals' / 'butterflies' / 'leaves' / 'snow') | jak w bobry |
 | `obstacles` | `[{ id, kind, x, w, lane0, lane1, h, low, breakable, broken:false, seed, tree? }]` — `x` środek (m, 0..L), `w` zasięg wzdłuż toru (m), pasy `lane0..lane1` włącznie, `h` wysokość (m), `low` = można przeskoczyć zwykłym skokiem (h ≤ 0.6) |
-| `ramps` | `[{ id, kind:'hump'|'small'|'big'|'ditch', x, up, hgt, landLen, landH, lane0, lane1 }]` — `x` początek najazdu, `up` długość najazdu (m), `hgt` wysokość krawędzi (m); **lip = x + up**; za krawędzią pionowy uskok do profilu lądowiska (`landH` m ponad terenem bazowym, opadające liniowo do 0 na długości `landLen`) |
-| `zones` | `[{ type:'water'|'mud'|'ice'|'boost', x0, x1, lane0, lane1, stream? }]` (x w 0..L; strefa nie przechodzi przez x=0) |
-| `signs` | `[{ x, lane0, lane1, kind:'obstacle'|'ramp' }]` — gdzie rysować żółte trójkąty ostrzegawcze (15–20 m przed zestawem) |
+| `ramps` | `[{ id, kind:'hump'\|'small'\|'big'\|'ditch', x, up, hgt, landLen, landH, lane0, lane1 }]` — `x` początek najazdu, `up` długość najazdu (m), `hgt` wysokość krawędzi (m); **lip = x + up**; za krawędzią pionowy uskok do profilu lądowiska (`landH` m ponad terenem bazowym, opadające liniowo do 0 na długości `landLen`) |
+| `zones` | `[{ type:'water'\|'mud'\|'ice'\|'boost', x0, x1, lane0, lane1, stream? }]` (x w 0..L; strefa nie przechodzi przez x=0) |
+| `signs` | `[{ x, lane0, lane1, kind:'obstacle'\|'ramp' }]` — gdzie rysować żółte trójkąty ostrzegawcze (15–20 m przed zestawem) |
 | `startX` | −6 (m), `finishX = 0` |
 
 Metody:
+
 - `baseHeightAt(x)` → m. Teren bazowy wspólny dla wszystkich pasów, **okresowy i gładki** (`h(0)=h(L)`, ta sama pochodna), nachylenie ≤ ~25°, **płasko w `x ∈ [−12, +12]`** (meta/start), płasko i na wysokości 0 w miejscach lądowisk. Wzgórza i doliny; może zawierać łagodne garby (wybicie z grzbietu).
 - `heightAt(x, lane)` → m. `baseHeightAt(x)` + wkład rampy/lądowiska dla pasa (jeśli pas należy do `lane0..lane1` rampy). **Może być nieciągłe** (uskok za krawędzią rampy).
 - `slopeAt(x, lane)` → `dh/dx` (tan kąta), liczone z ciągłej części (przed uskokiem). `angleAt(x, lane) = atan(slopeAt)`.
@@ -60,6 +62,7 @@ Rodzaje przeszkód (`kind`, `h`, `low`): `rail` (0.5, low), `log` (0.55, low), `
 ```js
 class Horse { constructor({ coatId, slot }) }     // slot: 0..2 = gracz, −1 = bot
 ```
+
 Pola czytane przez renderer/HUD/audio (SIM musi je aktualizować):
 
 | Pole | Opis |
@@ -77,7 +80,7 @@ Pola czytane przez renderer/HUD/audio (SIM musi je aktualizować):
 | `surface` | bieżąca nawierzchnia (jak `surfaceAt`) |
 | `lap` (od 0), `lapStart`, `lapTimes[]`, `finished`, `finishTime`, `place`, `rank` (1..5) | jak w bobry |
 | `jumpReady` (bool) | gotowość skoku (na ziemi, po odstępie, w stanie 'run') |
-| `lastLanding` | `{ quality:'clean'|'ok'|'sit'|'tumble', vn, t }` ostatniego lądowania (do HUD/komunikatów) |
+| `lastLanding` | `{ quality:'clean'\|'ok'\|'sit'\|'tumble', vn, t }` ostatniego lądowania (do HUD/komunikatów) |
 
 Metody: `place_(track, s, lane)` (ustawia na starcie, y = teren), `update(dt, ctrl, world)`.
 
@@ -90,10 +93,12 @@ Zdarzenia (`emit` → `onEvent(type, a, b)` w Race): `'jump'`, `'superJump'` (sk
 Fizyka (SPEC §4, §5, §8, §8a): automatyczny galop `BASE_SPEED` z wpływem nachylenia (±10%) i nawierzchni (błoto −35%, woda −25%, boost +20% przez 1 s, lód: zmiana pasa 0,40 s); zmiana pasa 0,22 s; skok `JUMP_V` (szczyt ~1,1 m, ~0,7 s); skok wciśnięty ≤0,1 s przed krawędzią rampy → „Super skok” (dodaje impuls do prędkości z rampy); odrywanie od terenu gdy teren opada szybciej niż balistyka (grzbiety, uskoki za rampą) z `vy = vx·slope`; lądowanie wg `vn` (składowa prędkości prostopadła do terenu): `≤ LAND_CLEAN` czyste (po dużej skoczni boost +15 % 1 s), `≤ LAND_OK` zwykłe (−10 % 0,3 s), `≤ LAND_SIT` **siada na kuprze** (prędkość →0 w ~0,25 s, siedzi 0,8 s, wstaje i rozpędza się ~0,6 s), powyżej **przewraca się** (kozioł 360°, 1,1 s); podczas sit/tumble/recover koń jest „przezroczysty” dla przeszkód. Kolizje z przeszkodami: tylko w pasie konia (i docelowym od połowy zmiany pasa), tylko gdy `z < o.h − 0.05`; niska → potknięcie (−50 % 0,8 s), wysoka → odbicie ~0,5 m, −30 % prędkości, 0,3 s bez skoku; `breakable` rozbija się. Kolizje koń↔koń: ten sam pas, oba nisko nad ziemią, odległość < ~1 m → odepchnięcie + −5 % (cooldown 0,3 s); dublowani nie kolidują.
 
 `Race` (`src/race.js`) — API jak w bobry:
+
 ```js
 new Race({ def, entries, laps = 3, level = 'normal', onEvent })   // entries: [{coatId, slot}] w kolejności miejsc startowych
 race.step(dt, getCtrl)      // getCtrl(horse, world, dt) → { lane, jump } dla graczy; boty: horse.bot.decide(...)
 ```
+
 Pola: `track, def, laps, horses, phase` ('countdown'|'race'|'done'), `countdown` (3,4→0), `raceTime`, `order` (posortowane konie, `rank`), `results`, `finishOrder`, `firstFinishAt`, `fastest {time, horse}`, `finishRace()`. Start: jeden rząd za linią (`startX`), **po jednym koniu na pas**; mapowanie kolejności wejścia → pas: indeks 0→pas 2, 1→pas 1, 2→pas 3, 3→pas 0, 4→pas 4. Reguły końca wyścigu jak SPEC §13 (20 s po pierwszym; po mecie koń zwalnia samoczynnie i biegnie dalej bez przeszkód; zabezpieczenie przed utknięciem 8 s/2 m).
 
 Boty (`src/ai.js`): `export const DIFFICULTY = { easy|normal|hard: { label:'Łatwy'|'Normalny'|'Trudny', ... } }`, `class Bot { constructor(level, index, rnd); decide(h, world, dt) → { lane, jump } }`. Zachowanie wg SPEC §12 (wybór pasa bez wysokich przeszkód i złej nawierzchni, skok niskich, omijanie wolniejszych koni, rampy: trudne używają, łatwe omijają).
@@ -109,6 +114,7 @@ export function drawHorseShape(ctx, coat, o)    // koń w PROFILU, nos w +x, dł
 export function drawHorse(ctx, h, cam, track, opts = {})    // pełne rysowanie konia z Horse: pozycja przez view.project(cam, track.length, h.x, h.y, h.laneF), cień na terenie (heightAt) maleje z wysokością, obrót −h.angle, kolorowa elipsa/znacznik gracza pod kopytami, opts.label → etykieta P1/P2/P3/BOT nad głową
 export function drawHorsePreview(ctx, coatId, x, y, scale, phase = 0, angle = 0)   // menu/wyniki: koń w profilu zwrócony w prawo (angle 0)
 ```
+
 Wymagania: realistyczny profil w stylu kreskówki (zakres wygląd: SPEC §5): wydłużony korpus, szyja, głowa z uszami i pyskiem, grzywa, ogon, 4 nogi (galop 4-taktowy — nogi bliższa i dalsza w przesunięciu fazy), **czarne kopyta u wszystkich**, łaty u koni 0 i 3, strzałka na pysku u konia 0, połysk u czarnego, kremowe cieniowanie u białego. Pozy: `run` (galop, bujanie, falująca grzywa/ogon), `air` (nogi wyciągnięte/podkulone zależnie od fazy lotu), `sit` (siedzi na kuprze: zad na ziemi, przód podniesiony, przednie nogi wyprostowane, głowa w górze), `tumble` (kozioł — obrót 360° wokół środka w `poseT`, nogi w powietrzu), `recover` (wstaje: interpolacja sit→run). Pochylenie w stronę wektora ruchu dostarcza `h.angle` (nie dubluj go w `drawHorseShape`). Przy `h.stumble > 0` lekkie drżenie. Tempo animacji z `h.animPhase` i `h.speed / 9`.
 
 Demo/test: `tools/horse-demo.html` (+ ewentualnie `.js`) rysujące wszystkie 5 koni w każdej pozie (siatka) — zrzut headless i obejrzenie.
@@ -123,7 +129,9 @@ export class WorldRenderer {
   drawFront(ctx, cam, time)         // pierwszy plan 1.3× (trawa, kwiaty, kamyki, płot przedni — niskie lub półprzezroczyste), korony drzew z pni (półprzezroczyste/wysoko, nie zasłaniają koni), spadające płatki/liście/śnieg/motyle (`track.particles`)
 }
 ```
+
 Wymagania:
+
 - **Pętla bez szwu**: obiekty i warstwy tła rysowane z `wrapDelta`; warstwa paralaksy o współczynniku `f` jest kafelkowana z okresem `L·f` (zawartość generowana deterministycznie z `track.seed`), tak aby przy `cam.x` = `L` wzór dokładnie się zamykał.
 - Pas gruntu rysowany po próbkach `x` co ~0,4 m w widocznym zakresie (`visibleSpan` z `view.js`), `y` z `project`. Rysuj w kolejności: `drawBack` → dla `lane` 0..4: `drawLane` (+ konie i cząsteczki tego pasa rysuje camera.js) → `drawFront`.
 - Wydajność: 3 widoki × 5 pasów w 60 FPS — używaj cache (offscreen canvas dla stałych warstw tła/paralaksy), unikaj alokacji w pętli rysowania.
