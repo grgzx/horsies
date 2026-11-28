@@ -1,10 +1,16 @@
-# HANDOFF — „Koniki” (stan na 2026-11-28)
+# HANDOFF — „Koniki” / „Horsies” (stan na 2026-11-28)
+
+## Status
+
+- **Opublikowane**: <https://grgzx.github.io/horsies/> (GitHub Pages z gałęzi `master`, repo `grgzx/horsies`, ostatni commit `814e52e`). Aktualizacja = `git push` na `master`; przy zmianie plików podbij `CACHE` w `sw.js` (teraz `koniki-v3`).
+- **Gra kompletna i działająca**: 4 tory, rampy, 1–3 graczy + boty, wstążki, tryb Cztery Pory Roku, PL/EN. `npm run check` przechodzi (geometria torów + symulacja botów).
+- **Niezweryfikowane przez człowieka**: trudność po zmniejszeniu liczby przeszkód, twarde lądowania, FPS, dźwięk, dotyk, wersja opublikowana w przeglądarce (sprawdzono tylko kody HTTP 200 plików).
 
 Dla kolejnej sesji: najpierw przeczytaj ten plik, potem `SPEC.md` (§19 = backlog), `CONTRACT.md` (interfejsy modułów) i `README.md`.
 
 ## Co to jest
 
-Gra przeglądarkowa (Canvas 2D, czysty JS, moduły ES, bez zależności i bez bundlera): wyścig koników w widoku z boku, 5 pasów, 4 tory-pętle (pory roku), rampy i skoki, 1–3 graczy + boty, split-screen poziomy, wstążki. Interfejs po polsku. Grafika i napisy przeniesione z gry `../bobry` (widok z góry).
+Gra przeglądarkowa (Canvas 2D, czysty JS, moduły ES, bez zależności i bez bundlera): wyścig koników w widoku z boku, 5 pasów, 4 tory-pętle (pory roku), rampy i skoki, 1–3 graczy + boty, split-screen poziomy, wstążki. Interfejs po polsku i angielsku (nazwa EN: Horsies). Grafika i napisy przeniesione z gry `../bobry` (widok z góry).
 
 ## Uruchomienie i testy
 
@@ -35,8 +41,9 @@ Zasady: logika w metrach/sekundach, oś Y fizyki w górę; `x = wrap(s, L)`; pas
 
 ## Ostatnie zmiany (ta sesja)
 
-- **Języki PL/EN** (`src/i18n.js`): wszystkie napisy przez `t()`, wybór wg przeglądarki + przełącznik w menu, `?lang=`. Nowe teksty dopisuj do obu słowników. Publikacja: GitHub Pages z gałęzi `master`, <https://grgzx.github.io/horsies/> (repo `grgzx/horsies`). Po zmianach podbij `CACHE` w `sw.js`.
-
+- **Języki PL/EN** (`src/i18n.js`): wszystkie napisy przez `t(klucz, parametry)`; kolejność wyboru: `?lang=`, zapis `koniki.lang`, język przeglądarki (pl → PL, reszta → EN); wiersz „Język / Language” w menu. Nowe teksty dopisuj do **obu** słowników (brak klucza w EN spada na PL). Przykładowe tłumaczenia z liczebnikami porządkowymi (`ord`) są w `results.rank` i `race.finished`.
+- **Publikacja** na GitHub Pages i dwujęzyczny `README.md`; formatowanie `.md` sprawdzone `markdownlint-cli2` (0 uwag; wyłączone MD013, MD024, MD033, MD036, MD041).
+- Dodano `?screen=menu` (od razu menu, do testów) oraz `.gitignore`.
 - Naprawione gubienie klawiszy: `input.endFrame()` jest teraz po każdym kroku fizyki (`main.js`), nie po klatce rysowania.
 - Podpowiedź sterowania w 1. okrążeniu na dole widoku każdego gracza (`camera.js: drawControlsHint`) i panel „Sterowanie” w pauzie (`screens.js`).
 - Przeszkody rzadziej (`track.js: PAIR_GAP` 13/12/11/10,5 m, `min` zestawów 12–15 w torach); `JUMP_CD` 0,25→0,18, `JUMP_BUF` 0,1→0,15. Powód: gracz na łatwym nie dawał rady skoczyć dwa razy z rzędu przy blisko ułożonych przeszkodach.
@@ -47,6 +54,9 @@ Zasady: logika w metrach/sekundach, oś Y fizyki w górę; `x = wrap(s, L)`; pas
 
 ## Znane problemy / niesprawdzone
 
+- **Tłumaczenia**: obejrzane tylko ekran tytułowy, menu (EN) i wyścig 2P na zimie (EN). Nie oglądano po angielsku: wyboru konia, pauzy, wyników, podsumowania pucharu, testu klawiatury; ani żadnego ekranu po polsku po zmianach. Sprawdź, czy dłuższe angielskie napisy mieszczą się w ramkach (np. „Bots get the remaining horses”, „Fastest lap”, podpowiedź sterowania w 3P).
+- Menu ma teraz 8 wierszy (wysokość 46 px); podpowiedź „↑↓ select…” nakłada się na konie u dołu — kosmetyka do poprawy.
+- Wiersz „Język / Language” ma tę samą etykietę w obu językach (celowo).
 - Gracz nie ocenił jeszcze trudności po ostatnim zmniejszeniu liczby przeszkód — **zapytaj, czy jest dobrze** (jeśli nadal za trudno: zwiększ `PAIR_GAP`, zmniejsz `pTall` w `tracks/*.js`).
 - Nie mierzono FPS (3 widoki × 5 pasów), nie testowano dźwięku, dotyku/PWA, trybu Cztery Pory Roku na żywo, zapisu wstążek po kilku wyścigach.
 - Twarde lądowanie (sit/tumble) sprawdzone tylko ręcznie na poziomie fizyki; boty nigdy go nie wywołują.
@@ -55,6 +65,7 @@ Zasady: logika w metrach/sekundach, oś Y fizyki w górę; `x = wrap(s, L)`; pas
 
 ## Sugerowana kolejność dalszych prac
 
+0. Obejrzyj wszystkie ekrany w obu językach (`tools/ui-demo.html?screen=...` nie używa jeszcze `i18n` — sprawdź, czy działa; w grze: `?lang=en|pl`), popraw ewentualne przepełnienia.
 1. Poproś gracza o granie na wszystkich poziomach/torach; dostrój trudność (`PAIR_GAP`, `pTall`, `DIFFICULTY` w `ai.js`).
 2. Pomiar FPS i optymalizacja (cache warstw w `parallax.js`, mniej cząsteczek przy 3P).
 3. Test mobilny i PWA, dźwięk.

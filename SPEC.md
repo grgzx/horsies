@@ -1,6 +1,6 @@
 # SPEC — „Koniki” (wyścig koników, widok z boku, 5 pasów)
 
-Wersja: 0.6 (zaimplementowana, w testach; stan i plan dalszych prac: `HANDOFF.md`)
+Wersja: 0.6 (zaimplementowana, opublikowana: <https://grgzx.github.io/horsies/>; stan i plan dalszych prac: `HANDOFF.md`)
 
 Zmiany względem 0.5 (po pierwszych testach gry):
 
@@ -498,6 +498,7 @@ Wykryte w testach lub zgłoszone, jeszcze niezrobione. Priorytet: **W** wysoki, 
 - **S** Siatka koni (`tools/horse-demo.html`) po ostatnich zmianach nie była oglądana.
 - **N** Więcej ptaków/zwierząt w tle, odbicia w wodzie, deszcz jesienią.
 - **N** Menu ustawień „Pomoc” i „Jakość”.
+- **S** Przegląd wszystkich ekranów po angielsku i polsku (przepełnienia ramek), podpowiedź menu nachodzi na konie.
 - **N** Kolejne języki: dodać słownik w `src/i18n.js` i wpis w `LANGS`/`LANG_NAMES`.
 
 **Dźwięk i urządzenia**
