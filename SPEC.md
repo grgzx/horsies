@@ -42,7 +42,7 @@ Kolorowa, bajkowa gra wyścigowa 2D w widoku z boku, inspirowana *Drive Mad*: pi
 **Wybór: przeglądarka, HTML5 Canvas, czysty JavaScript.**
 
 | Opcja | Co to jest | Za | Przeciw |
-|-------|-----------|----|---------|
+| ------- | ----------- | ---- | --------- |
 | **Przeglądarka + JS (wybrane)** | Gra to zwykłe pliki. Uruchamiasz je przez prosty serwer (`python3 -m http.server 8000`, potem <http://localhost:8000>), bo moduły ES nie działają z `file://` | Zero instalacji, działa na każdym komputerze, łatwo wysłać znajomym, rysowanie koni i drzew kodem jest proste | Mniej „gotowych narzędzi” niż w silniku gier |
 | Godot | Darmowy silnik z edytorem | Dobry do większych gier | Trzeba zainstalować edytor; ręczne rysowanie grafiki kodem mniej wygodne |
 | Unity | Duży komercyjny silnik (C#) | Bardzo rozbudowany | Ciężki, przesadny dla tej gry |
@@ -83,7 +83,7 @@ SPEC.md
 Zawsze biegnie **5 koni**. Liczba graczy: 1, 2 lub 3. Resztę stawki uzupełniają boty.
 
 | Tryb | Gracze | Boty |
-|------|--------|------|
+| ------ | -------- | ------ |
 | 1 gracz | P1 | 4 |
 | 2 graczy | P1 + P2 | 3 |
 | 3 graczy | P1 + P2 + P3 | 2 |
@@ -98,7 +98,7 @@ Zawsze biegnie **5 koni**. Liczba graczy: 1, 2 lub 3. Resztę stawki uzupełniaj
 Konie biegną **same do przodu** (automatyczny galop, z lewej do prawej). Gracz zmienia pas i skacze. W locie koń sam się układa i ląduje.
 
 | Akcja | P1 | P2 | P3 |
-|-------|----|----|----|
+| ------- | ---- | ---- | ---- |
 | Lewo: pas „w głąb” (wyżej na ekranie); w powietrzu zapamiętane do lądowania | `A` | `J` | `←` |
 | Prawo: pas „do kamery” (niżej na ekranie); w powietrzu zapamiętane do lądowania | `D` | `L` | `→` |
 | Skok | `W` | `I` | `↑` |
@@ -140,7 +140,7 @@ Mamy **5 koni**. Widok z boku, koń ma wyglądać **realistycznie i proporcjonal
 ### Umaszczenie
 
 | # | Koń | Opis |
-|---|-----|------|
+| --- | ----- | ------ |
 | 1 | Brązowy z białymi łatami | Brązowe ciało, **białe łaty** (nieregularne plamy na grzbiecie i bokach), biała strzałka na pysku |
 | 2 | Czarny | Całkowicie czarny, z błyszczącym połyskiem |
 | 3 | Brązowy | Jednolity ciepły brąz, ciemniejsza grzywa i ogon |
@@ -184,7 +184,7 @@ Mamy **5 koni**. Widok z boku, koń ma wyglądać **realistycznie i proporcjonal
 Cztery tory, każdy z unikalnym układem terenu, paletą, nawierzchnią i dekoracjami. Tor to **zamknięta pętla** pokazana z boku: teren, przeszkody i tło powtarzają się co okrążenie, a kamera przewija się bez końca w prawo. Domyślnie **3 okrążenia** (opcje 2 / 3 / 5).
 
 | Pora | Nazwa toru | Klimat i paleta | Nawierzchnia | Unikalne elementy | Długość okrążenia |
-|------|-----------|-----------------|--------------|-------------------|-------------------|
+| ------ | ----------- | ----------------- | -------------- | ------------------- | ------------------- |
 | 🌸 Wiosna | „Łąka Kwiatów” | Jasna zieleń, róż, żółć, błękitne niebo | Ubita ziemia | Kwiaty, kałuże, strumyk z mostkiem, kwitnące wiśnie | ok. 270 m |
 | ☀️ Lato | „Złote Pola” | Żółte zboże, intensywna zieleń, ciepłe światło | Piaszczysta droga | Bele słomy, stogi siana, jezioro, wiatrak, słoneczniki | ok. 300 m |
 | 🍂 Jesień | „Rudy Las” | Pomarańcz, czerwień, brąz | Błotnista ścieżka | Stosy liści, dynie, błoto (spowalnia), grzyby | ok. 320 m |
@@ -238,7 +238,7 @@ Okrążenie trwa ok. 30–38 s, więc wyścig na 3 okrążenia to ok. 90–115 s
 Każda przeszkoda ma wysokość w metrach: **niską** (≤ 0,6 m, można przeskoczyć zwykłym skokiem) lub **wysoką** (≥ 1,4 m, trzeba ominąć albo przelecieć po wybiciu z rampy). Przeszkoda zajmuje **jeden pas** lub kilka sąsiednich — wtedy to „rząd”, np. płotek na całej szerokości toru.
 
 | Przeszkoda | Typ | Zajmuje | Efekt przy zderzeniu |
-|-----------|-----|---------|----------------------|
+| ----------- | ----- | --------- | ---------------------- |
 | Belka/żerdź (płotek) | niska | 1–5 pasów | potknięcie: −50% prędkości na ok. 0,8 s, krótka animacja |
 | Kłoda / pień leżący | niska | 1–3 pasy | j.w. |
 | Bela słomy | niska | 1–2 pasy | j.w. (lato) |
@@ -280,7 +280,7 @@ Koń odrywa się od ziemi, gdy:
 Przybliżone wartości przy prędkości 9 m/s i g = 18 m/s² (do strojenia na prototypie):
 
 | Element | Kształt | Zajmuje | Lot bez skoku | Lot ze skokiem na krawędzi |
-|---------|---------|---------|---------------|----------------------------|
+| --------- | --------- | --------- | --------------- | ---------------------------- |
 | Górka-garb | naturalne wzniesienie profilu, kąt do 20° | wszystkie pasy | niski podskok (~0,4 s) | dłuższy skok (do +20% dystansu) |
 | Mała rampa (drewniana) | wysokość 0,8 m, kąt 20° | 1–3 pasy | ~0,45 s, szczyt ok. 0,4 m nad krawędzią | ~1,1 s, ok. 10 m, szczyt ok. 2,6 m — **nad niskimi i nad wysokimi do 1,4 m** |
 | Duża skocznia | wysokość ok. 3 m, krawędź nad opadającym zboczem (≤ 26°) | 1–2 pasy | ~0,6 s, ok. 5 m | ~1,3 s, ok. 12 m, szczyt ok. 2,6 m nad krawędzią — **nad dowolną przeszkodą i nad strefami błota/wody** |
@@ -300,7 +300,7 @@ Przybliżone wartości przy prędkości 9 m/s i g = 18 m/s² (do strojenia na pr
 Jakość lądowania zależy od **prędkości uderzenia w zbocze** `vn` (składowa prędkości prostopadła do terenu w chwili przyziemienia, m/s):
 
 | `vn` | Lądowanie | Efekt |
-|------|-----------|-------|
+| ------ | ----------- | ------- |
 | ≤ 6 | **czyste** | brak kary; po dużej skoczni **boost +15% przez 1 s**, wzbicie kurzu/śniegu, komunikat „Czyste lądowanie!” |
 | 6–10 | zwykłe | −10% prędkości przez 0,3 s |
 | 10–14 | **twarde: koń siada na kuprze** | prędkość spada do 0 w ok. 0,25 s, koń siedzi 0,8 s (kurz, „Ups!”), potem wstaje i rozpędza się przez ok. 0,6 s do pełnej prędkości |
@@ -343,7 +343,7 @@ Jakość lądowania zależy od **prędkości uderzenia w zbocze** `vn` (składow
 - Układ ekranu zależnie od liczby graczy — **widoki poziome ułożone jeden nad drugim**:
 
 | Gracze | Układ |
-|--------|-------|
+| -------- | ------- |
 | 1 | Jeden widok 1280×720 (zoom 1,0). Mini-mapa: cienki pasek okrążenia u dołu |
 | 2 | Dwa widoki 1280×340 jeden nad drugim (P1 góra, P2 dół), zoom ok. 0,75; w środku pasek 40 px z mini-mapą (pasek okrążenia + kropki koni) |
 | 3 | Trzy widoki 1280×220 jeden pod drugim (P1, P2, P3), zoom ok. 0,5; na dole panel 60 px: mini-mapa (pasek okrążenia z kropkami) po lewej i **tabela pozycji wszystkich 5 koni** po prawej (jeden rząd) |
@@ -395,7 +395,7 @@ Reguły wyścigu:
 Zamiast pucharu za wyścigi zdobywa się **wstążki** — kolorowe rozety jak na zawodach jeździeckich, rysowane w stylu bajkowym.
 
 | Miejsce | Wstążka |
-|---------|---------|
+| --------- | --------- |
 | 1. | Złota (największa rozeta, z długimi taśmami) |
 | 2. | Srebrna |
 | 3. | Brązowa |

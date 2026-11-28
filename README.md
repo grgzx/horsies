@@ -15,7 +15,7 @@ The language follows your browser (Polish or English) and can be switched in the
 ### Controls
 
 | | Left (lane further away) | Right (lane closer) | Jump |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P1 | A | D | W |
 | P2 | J | L | I |
 | P3 | ← | → | ↑ |
@@ -66,7 +66,7 @@ Język wybiera się według języka przeglądarki (polski lub angielski) i możn
 ### Sterowanie
 
 | | Lewo (pas dalej od kamery) | Prawo (pas bliżej kamery) | Skok |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P1 | A | D | W |
 | P2 | J | L | I |
 | P3 | ← | → | ↑ |

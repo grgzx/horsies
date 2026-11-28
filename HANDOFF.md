@@ -16,7 +16,7 @@ Gra przeglądarkowa (Canvas 2D, czysty JS, moduły ES, bez zależności i bez bu
 ## Architektura (src/)
 
 | Plik | Rola |
-|---|---|
+| --- | --- |
 | `config.js`, `util.js`, `view.js` | stałe (PPM 40, LANES 5, LANE_DY 30, G 18, BASE_SPEED 9, JUMP_V 6.3, JUMP_CD 0.18, JUMP_BUF 0.15, LAND_*), narzędzia, rzutowanie świat→ekran |
 | `track.js`, `tracks/*.js` | `Track`: teren (`baseHeightAt`, `heightAt`, `slopeAt`), przeszkody (deterministyczne z seeda), rampy (`small`,`big`,`ditch`,`hump`), strefy, znaki; 4 definicje torów |
 | `horse.js`, `physics.js`, `race.js`, `ai.js` | koń, fizyka dwustanowa (ziemia/lot), lądowanie wg `vn`, wyścig i okrążenia, boty (`Bot.decide`, `jumpPlan`) |

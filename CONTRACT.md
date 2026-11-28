@@ -32,7 +32,7 @@ import { Track } from './track.js';  const track = new Track(def);   // def = de
 Pola `Track` (tylko do odczytu poza `obstacles[i].broken`):
 
 | Pole | Opis |
-|---|---|
+| --- | --- |
 | `id, season, icon, name, difficulty, seed` | jak w bobry (`season` ∈ 'Wiosna','Lato','Jesień','Zima'; ikony 🌸☀️🍂❄️; nazwy: Łąka Kwiatów, Złote Pola, Rudy Las, Śnieżna Dolina) |
 | `length` | L w metrach (wiosna ~270, lato ~300, jesień ~320, zima ~340) |
 | `colors` | paleta jak w bobry (`grass, grass2, grassDot, road, roadDot, edge, fence, fenceDark, water, waterDark, sky`) — można dodać pola |
@@ -66,7 +66,7 @@ class Horse { constructor({ coatId, slot }) }     // slot: 0..2 = gracz, −1 = 
 Pola czytane przez renderer/HUD/audio (SIM musi je aktualizować):
 
 | Pole | Opis |
-|---|---|
+| --- | --- |
 | `coatId` 0..4, `slot` | maść (`COATS[coatId]`), −1 = bot |
 | `s, x` | dystans całkowity (m) i `x = wrap(s, L)` |
 | `y` | wysokość bezwzględna (m); `z = y − heightAt(x, lane)` = wysokość nad terenem (m, ≥0) |
@@ -168,7 +168,7 @@ Adaptacja `../bobry/src/{screens,hud,ribbons}.js` — **zachowaj eksporty i sygn
 ## 8. Własność plików
 
 | Agent | Pliki (zapis tylko tutaj) |
-|---|---|
+| --- | --- |
 | **TRACK** | `src/track.js`, `src/tracks/index.js`, `src/tracks/{spring,summer,autumn,winter}.js`, `tools/check-tracks.mjs` |
 | **SIM** | `src/horse.js`, `src/physics.js`, `src/race.js`, `src/ai.js`, `tools/sim.mjs`, `tools/stub-track.mjs` (atrapa toru do testów, dopóki nie ma prawdziwego) |
 | **HORSE** | `src/horseRender.js`, `tools/horse-demo.html` |
