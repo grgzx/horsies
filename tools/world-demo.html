@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Koniki — demo świata</title>
+<style>html,body{margin:0;background:#222}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { WorldRenderer } from '../src/world.js';
+import { Particles } from '../src/particles.js';
+import { StubTrack, STUB_DEFS } from './stub-track.js';
+import { Track } from '../src/track.js';
+import { TRACK_DEFS } from '../src/tracks/index.js';
+
+const q = new URLSearchParams(location.search);
+const season = +(q.get('season') ?? -1);
+const X = q.get('x');
+const zoom = +(q.get('zoom') ?? 1);
+const real = q.get('stub') !== '1';
+const VW = +(q.get('w') ?? 1280), VH = +(q.get('h') ?? 720);
+const grid = season < 0;
+
+function makeTrack(i) {
+  return real ? new Track(TRACK_DEFS[i]) : new StubTrack(STUB_DEFS[i]);
+}
+
+const cv = document.getElementById('c');
+cv.width = grid ? VW * 2 : VW;
+cv.height = grid ? VH * 2 : VH;
+const ctx = cv.getContext('2d');
+const coats = ['#8b5a2b', '#222', '#a0662c', '#9a9a9a', '#f4f0e6'];
+
+function horse(ctx, cam, tr, x, lane, z, col) {
+  const L = tr.length;
+  const dx = ((x - cam.x) % L + L * 1.5) % L - L / 2;
+  const sx = cam.w * cam.ax + dx * 40 * cam.zoom;
+  const ls = 0.9 + 0.025 * lane;
+  const gy = cam.h * cam.ay + (cam.y - tr.heightAt(x, lane) - z) * 40 * cam.zoom + lane * 22 * cam.zoom;
+  const s = cam.zoom * ls;
+  ctx.fillStyle = col;
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 2;
+  ctx.fillRect(sx - 45 * s, gy - 62 * s, 90 * s, 40 * s);
+  ctx.strokeRect(sx - 45 * s, gy - 62 * s, 90 * s, 40 * s);
+  ctx.fillRect(sx - 4 * s, gy - 22 * s, 8 * s, 22 * s);
+}
+
+function view(ctx, tr, wr, parts, cam, time, lanes) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, cam.w, cam.h);
+  ctx.clip();
+  wr.drawBack(ctx, cam, time);
+  for (let l = 0; l < 5; l++) {
+    wr.drawLane(ctx, cam, l, time);
+    horse(ctx, cam, tr, cam.x + 1, l, 0, coats[l]);
+    parts.draw(ctx, cam, tr.length, l);
+  }
+  wr.drawFront(ctx, cam, time);
+  ctx.restore();
+}
+
+async function run() {
+  const seasons = grid ? [0, 1, 2, 3] : [season];
+  const tracks = [];
+  for (const i of seasons) {
+    const tr = makeTrack(i);
+    const tb = performance.now();
+    tracks.push([tr, new WorldRenderer(tr, 1), new Particles(tr.particles, 1)]);
+    console.log('build', i, Math.round(performance.now() - tb), 'ms');
+    window.buildMs = (window.buildMs || '') + ' ' + Math.round(performance.now() - tb);
+  }
+  const t0 = performance.now();
+  const frame = () => {
+    const time = (performance.now() - t0) / 1000;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    tracks.forEach(([tr, wr, parts], idx) => {
+      const cx = X !== null ? +X : (time * 9) % tr.length;
+      const cam = { x: cx, y: tr.heightAt(cx + 1, 2) + 0.5, zoom, w: VW, h: VH, ax: 0.3, ay: 0.62 };
+      parts.burst(cx + 1, tr.heightAt(cx + 1, 2), 2, 0.3, { speed: 2 });
+      parts.update(1 / 60);
+      ctx.save();
+      ctx.translate((idx % 2) * VW, Math.floor(idx / 2) * VH);
+      view(ctx, tr, wr, parts, cam, time, 5);
+      ctx.restore();
+    });
+    document.title = 'ready' + (window.buildMs || '');
+    requestAnimationFrame(frame);
+  };
+  frame();
+}
+run().catch((e) => { document.title = 'ERR ' + e.message; document.body.insertAdjacentHTML('beforeend', '<pre style="color:#f88">' + e.stack + '</pre>'); });
+window.addEventListener('error', (e) => document.body.insertAdjacentHTML('beforeend', '<pre style="color:#f88">' + e.message + '</pre>'));
+</script>
+</body>
+</html>

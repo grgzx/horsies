@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Koniki — demo koni</title>
+<style>html,body{margin:0;background:#cfe8f5}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import { COATS, drawHorseShape, drawHorse } from '../src/horseRender.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+ctx.fillStyle = '#d9eef7';
+ctx.fillRect(0, 0, 1280, 720);
+
+const cols = [
+  { pose: 'run', phase: 0.0, speed: 1 },
+  { pose: 'run', phase: 0.12, speed: 1 },
+  { pose: 'run', phase: 0.25, speed: 1 },
+  { pose: 'run', phase: 0.37, speed: 1 },
+  { pose: 'run', phase: 0.5, speed: 1 },
+  { pose: 'run', phase: 0.62, speed: 1 },
+  { pose: 'run', phase: 0.75, speed: 1 },
+  { pose: 'run', phase: 0.87, speed: 1 },
+  { pose: 'air', phase: 0.2, speed: 1, tuck: 0.2 },
+  { pose: 'air', phase: 0.2, speed: 1, tuck: 0.9 },
+  { pose: 'sit', phase: 0.1, speed: 0 },
+  { pose: 'tumble', poseT: 0.5, speed: 1 },
+  { pose: 'recover', poseT: 0.5, speed: 0.5 },
+];
+const cw = 98, rh = 98;
+ctx.font = '11px sans-serif';
+for (let r = 0; r < 5; r++) {
+  const y = 12 + r * rh;
+  ctx.fillStyle = r % 2 ? '#c6e3f0' : '#d9eef7';
+  ctx.fillRect(0, y, 1280, rh);
+  ctx.fillStyle = '#6b8a3a';
+  ctx.fillRect(0, y + 82, 1280, 16);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  for (let c = 0; c < cols.length; c++) {
+    ctx.save();
+    ctx.translate(c * cw + 50, y + 42);
+    drawHorseShape(ctx, COATS[r], Object.assign({ tuck: 0, tailSway: 0 }, cols[c]));
+    ctx.restore();
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillText(cols[c].pose + (cols[c].poseT != null ? ' ' + cols[c].poseT : ''), c * cw + 4, y + 10);
+  }
+  ctx.fillStyle = '#000';
+  ctx.fillText(COATS[r].label, 4, y + 92);
+}
+
+// scena przez drawHorse (atrapa cam/track)
+const cam = { x: 5, y: 0, zoom: 1, w: 1280, h: 200, ax: 0.3, ay: 0.7 };
+const track = { length: 300, heightAt: () => 0 };
+ctx.save();
+ctx.translate(0, 510);
+ctx.beginPath();
+ctx.rect(0, 0, 1280, 200);
+ctx.clip();
+ctx.fillStyle = '#bfe3f5';
+ctx.fillRect(0, 0, 1280, 200);
+ctx.fillStyle = '#7fb24a';
+ctx.fillRect(0, 140, 1280, 60);
+const states = ['run', 'run', 'air', 'sit', 'tumble'];
+for (let i = 0; i < 5; i++) {
+  const h = {
+    coatId: i, slot: i < 3 ? i : -1, x: 5 + i * 5.2 - 4, y: i === 2 ? 0.8 : 0, z: i === 2 ? 0.8 : 0,
+    laneF: i % 3, angle: i === 2 ? 0.25 : 0, speed: 9, animPhase: i * 0.17,
+    state: states[i], stateT: i === 4 ? 0.5 : 0.3, stateDur: i === 4 ? 1.1 : 0.8, stumble: 0,
+  };
+  drawHorse(ctx, h, cam, track, { label: true });
+}
+ctx.restore();
+</script>
+</body>
+</html>

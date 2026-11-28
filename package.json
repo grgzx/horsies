@@ -1,0 +1,10 @@
+{
+  "name": "koniki",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python3 tools/serve.py 8000",
+    "check": "node tools/check-tracks.mjs && node tools/sim.mjs"
+  }
+}

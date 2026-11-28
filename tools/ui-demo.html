@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Koniki — demo ekranów UI</title>
+<style>
+  html, body { margin: 0; background: #222; }
+  canvas { display: block; width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<!-- ?screen=title|keys|select|pause|results|cupEnd|tap|hud1|hud3  [&stubs=1 wymusza atrapy] [&t=sekundy] -->
+<script type="text/plain" id="demo">
+const P = new URLSearchParams(location.search);
+const screen = P.get('screen') || 'title';
+const T = parseFloat(P.get('t') || '1.3');
+const base = window.__base;
+const scr = await import(base + '/src/screens.js');
+const hud = await import(base + '/src/hud.js');
+const { COATS } = await import(base + '/src/horseRender.js');
+const { TRACK_DEFS } = await import(base + '/src/tracks/index.js');
+const { KEYMAPS } = await import(base + '/src/input.js');
+
+// atrapa toru, jeśli brak prawdziwego track.js
+let track;
+try {
+  const { Track } = await import(base + '/src/track.js');
+  track = new Track(TRACK_DEFS[+(P.get('track') || 1)]);
+  window.__used.track = 'real';
+} catch (e) {
+  window.__used.track = 'stub';
+  const L = 300;
+  track = {
+    length: L, colors: { grass2: '#8cc860' },
+    baseHeightAt(x) { x = ((x % L) + L) % L; const m = Math.min(x, L - x); const f = Math.min(1, Math.max(0, (m - 12) / 30)); return f * (Math.sin(x / L * 6.283 * 2) * 3 + Math.sin(x / L * 6.283 * 5) * 1.3); },
+    ramps: [{ kind: 'small', x: 70, up: 8 }, { kind: 'big', x: 150, up: 12 }, { kind: 'hump', x: 235, up: 10 }],
+  };
+}
+const L = track.length;
+
+const mk = (coatId, slot, x, lane, rank, lap) => ({
+  coatId, slot, x, y: 0, lane, laneF: lane, rank, lap, s: lap * L + x,
+  lapStart: 20, lapTimes: lap ? [31.42, 30.87].slice(0, lap) : [], finished: false, finishTime: 0, place: rank,
+  jumpReady: slot !== 1, airborne: false, animPhase: 0, speed: 9, state: 'run',
+});
+const horses = [mk(0, 0, 214, 2, 2, 1), mk(1, 1, 238, 1, 1, 1), mk(2, -1, 120, 3, 4, 1), mk(3, 2, 60, 4, 5, 0), mk(4, -1, 190, 0, 3, 1)];
+horses[0].lapTimes = [32.15]; horses[1].lapTimes = [31.02];
+const order = [horses[1], horses[0], horses[4], horses[2], horses[3]];
+const race = { track, def: track, laps: 3, horses, order, raceTime: 52.4, phase: 'race', countdown: 0 };
+
+const ribbons = { horses: [
+  { gold: 3, silver: 1, bronze: 0, green: 2 }, { gold: 0, silver: 2, bronze: 1, green: 0 }, { gold: 0, silver: 0, bronze: 0, green: 0 },
+  { gold: 1, silver: 0, bronze: 4, green: 1 }, { gold: 0, silver: 0, bronze: 0, green: 0 } ] };
+
+const resHorses = order.map((h, i) => ({ ...h, finished: i < 4, finishTime: 92.4 + i * 3.17, lapTimes: [31.4 + i, 30.9 + i * 0.7, 30.3 + i] }));
+const res = {
+  order: resHorses,
+  ribbons: [{ horse: resHorses[0], kind: 'gold' }, { horse: resHorses[0], kind: 'green' }, { horse: resHorses[1], kind: 'silver' }, { horse: resHorses[2], kind: 'bronze' }],
+  fastest: { time: 30.3, horse: resHorses[0] },
+};
+
+const keysDown = new Set(['KeyW', 'KeyA', 'ArrowRight']);
+const g = {
+  settings: { players: 3, level: 'normal', mode: P.get('mode') || 'single', track: 1, laps: 3, quality: 1 },
+  menuIdx: 2, hit: [], time: T, ribbons,
+  select: { slots: [{ cursor: 1, done: false, coat: 1 }, { cursor: 3, done: true, coat: 3 }, { cursor: 3, done: false, coat: 0 }] },
+  results: res, resultsT: 3, cup: null,
+  input: { isDown: (k) => keysDown.has(k) }, sfx: { on: true, toggle() {} }, touchDevice: false,
+  players: [], race, msgs: [], paused: false,
+  menuClick() {}, selectClick() {}, restartRace() {}, resume() {}, toMenu() {}, afterResults() {},
+};
+if (screen === 'cupEnd' || P.get('cup')) g.cup = { index: 3, players: [
+  { slot: 0, coat: 0, pts: 11, r: { gold: 2, silver: 1, bronze: 0, green: 1 } },
+  { slot: 1, coat: 1, pts: 7, r: { gold: 1, silver: 1, bronze: 1, green: 1 } },
+  { slot: 2, coat: 3, pts: 3, r: { gold: 0, silver: 0, bronze: 3, green: 0 } } ] };
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1280, 720);
+
+// zastępczy widok z boku pod HUD (niebo + teren), żeby ocenić zasłanianie
+function fakeView(vx, vy, vw, vh, zoom) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(vx, vy, vw, vh); ctx.clip();
+  const gr = ctx.createLinearGradient(0, vy, 0, vy + vh);
+  gr.addColorStop(0, '#9fdcff'); gr.addColorStop(0.6, '#e6f7ff'); gr.addColorStop(0.6, '#86d65c'); gr.addColorStop(1, '#74c94c');
+  ctx.fillStyle = gr; ctx.fillRect(vx, vy, vw, vh);
+  const gy = vy + vh * 0.62;
+  for (let l = 0; l < 5; l++) {
+    ctx.fillStyle = l % 2 ? '#7fcb55' : '#8fd464';
+    ctx.fillRect(vx, gy + l * 22 * zoom, vw, 22 * zoom);
+  }
+  const c0 = vx + vw * 0.3;
+  for (const hh of horses) {
+    scr.drawGallopers; // (konie rysuje camera.js — tu tylko znaczniki pozycji)
+    const x = c0 + (hh.x - 214) * 40 * zoom, y = gy + hh.lane * 22 * zoom;
+    ctx.fillStyle = COATS[hh.coatId].base; ctx.fillRect(x - 45 * zoom, y - 40 * zoom, 90 * zoom, 40 * zoom);
+  }
+  ctx.restore();
+}
+
+function drawAll() {
+  g.hit.length = 0;
+  switch (screen) {
+    case 'title': scr.drawTitle(ctx, g); break;
+    case 'keys': scr.drawKeyTest(ctx, g); break;
+    case 'select': scr.drawSelect(ctx, g); break;
+    case 'pause': scr.drawTitle(ctx, g); scr.drawPause(ctx, g); break;
+    case 'results': scr.drawResults(ctx, g); break;
+    case 'cupEnd': scr.drawCupEnd(ctx, g); break;
+    case 'tap': scr.drawTapToStart(ctx, g); break;
+    case 'hud1': {
+      fakeView(0, 0, 1280, 720, 1);
+      hud.drawPlayerHud(ctx, race, horses[0], 0, 0, 1280, 720, false, false);
+      hud.drawMinimapStrip(ctx, race, 330, 676, 620, 34);
+      hud.drawStandings(ctx, race, 1280 - 260, 100, 250, 200, 'column');
+      hud.drawBanner(ctx, 'Super skok!', 640, 300, 52);
+      break;
+    }
+    case 'hud2': {
+      fakeView(0, 0, 1280, 340, 0.75); fakeView(0, 380, 1280, 340, 0.75);
+      hud.drawPlayerHud(ctx, race, horses[0], 0, 0, 1280, 340, false, false);
+      hud.drawPlayerHud(ctx, race, horses[1], 0, 380, 1280, 340, false, false);
+      hud.drawMinimapStrip(ctx, race, 200, 342, 880, 36);
+      break;
+    }
+    case 'hud3': {
+      ctx.fillStyle = '#3a2412'; ctx.fillRect(0, 0, 1280, 720);
+      [0, 1, 2].forEach((i) => {
+        fakeView(0, i * 220, 1280, 220, 0.5);
+        hud.drawPlayerHud(ctx, race, horses[[0, 1, 3][i]], 0, i * 220, 1280, 220, true, false);
+      });
+      ctx.fillStyle = '#efe2c0'; ctx.fillRect(0, 660, 1280, 60);
+      hud.drawMinimapStrip(ctx, race, 8, 664, 620, 52);
+      hud.drawStandings(ctx, race, 636, 664, 636, 52, 'row');
+      break;
+    }
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(JSON.stringify(window.__used), 4, 716);
+}
+drawAll();
+document.title = 'ready:' + screen;
+</script>
+<script>
+// Używa prawdziwych modułów, jeśli istnieją; w przeciwnym razie atrap z tools/stubs/ (import map).
+(async () => {
+  const P = new URLSearchParams(location.search);
+  const MAP = {
+    camera: ['/src/camera.js', '/tools/stubs/camera.js'],
+    input: ['/src/input.js', '/tools/stubs/input.js'],
+    ai: ['/src/ai.js', '/tools/stubs/ai.js'],
+    horseRender: ['/src/horseRender.js', '/tools/stubs/horseRender.js'],
+    tracks: ['/src/tracks/index.js', '/tools/stubs/tracks.js'],
+  };
+  const base = location.pathname.replace(/\/tools\/[^/]*$/, '');
+  const imports = {};
+  const used = {};
+  for (const [name, [real, stub]] of Object.entries(MAP)) {
+    let ok = false;
+    try { ok = (await fetch(base + real, { method: 'HEAD' })).ok; } catch (e) { ok = false; }
+    if (P.get('stubs') === '1') ok = false;
+    if (name === 'camera' && ok) {
+      // prawdziwy camera.js ciągnie world/horseRender/...; używaj go tylko gdy wszystko istnieje
+      for (const f of ['/src/horseRender.js', '/src/world.js', '/src/particles.js']) {
+        try { if (!(await fetch(base + f, { method: 'HEAD' })).ok) ok = false; } catch (e) { ok = false; }
+      }
+    }
+    used[name] = ok ? 'real' : 'stub';
+    if (!ok) imports[location.origin + base + real] = location.origin + base + stub;
+  }
+  window.__used = used;
+  window.__base = base;
+  const im = document.createElement('script');
+  im.type = 'importmap';
+  im.textContent = JSON.stringify({ imports });
+  document.head.appendChild(im);
+  const m = document.createElement('script');
+  m.type = 'module';
+  m.textContent = document.getElementById('demo').textContent;
+  document.body.appendChild(m);
+})();
+</script>
+</body>
+</html>
